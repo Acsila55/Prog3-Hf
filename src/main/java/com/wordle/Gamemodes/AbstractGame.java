@@ -13,14 +13,14 @@ import com.wordle.WordCollection;
  * and the evaluated states of guessed letters.
  */
 public class AbstractGame implements Game {
-    private final String language;
-    private transient WordCollection wordCollection;
+    protected final String language;
+    protected transient WordCollection wordCollection;
 
-    private final String targetWord;
-    private final int wordLength;
+    protected final String targetWord;
+    protected final int wordLength;
 
-    private final List<String> guessedWords;
-    private final Map<Character, LetterState> letterStates;
+    protected final List<String> guessedWords;
+    protected final Map<Character, LetterState> letterStates;
 
     /**
      * Creates a new AbstractGame for the specified language and word length,
@@ -44,7 +44,7 @@ public class AbstractGame implements Game {
      *
      * @return the WordCollection with this game's language and word length
      */
-    private WordCollection getWordCollection() {
+    protected WordCollection getWordCollection() {
         if (wordCollection == null) {
             wordCollection = new WordCollection(language, wordLength);
         }
