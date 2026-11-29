@@ -20,10 +20,15 @@ import javax.swing.border.EmptyBorder;
 
 import com.wordle.AppContext;
 
+/**
+ * The main menu screen of the application.
+ * Displays the title and navigation buttons for starting
+ * a new game, loading a saved game, viewing the player profile, or exiting.
+ */
 public class MenuPanel extends BasePanel {
 
-    private static final int TILE_SIZE = 56;
-    private static final int TILE_RADIUS = 6;
+    private static final int TITLE_TILE_SIZE = 56;
+    private static final int TITLE_TILE_CORNER_RADIUS = 6;
     private static final Dimension MENU_BUTTON_SIZE = new Dimension(280, 50);
 
     private final StyledButton newGameButton  = createMenuButton("NEW GAME", ButtonStyle.PRIMARY);
@@ -31,13 +36,22 @@ public class MenuPanel extends BasePanel {
     private final StyledButton profileButton  = createMenuButton("PROFILE", ButtonStyle.SECONDARY);
     private final StyledButton exitButton     = createMenuButton("EXIT", ButtonStyle.DANGER);
 
+    /**
+     * Constructs the main menu panel and initializes the title and navigation buttons.
+     *
+     * @param context the shared AppContext used for panel navigation
+     */
     public MenuPanel(AppContext context) {
         super(context);
         add(createTitle(), BorderLayout.NORTH);
         add(createButtonStack(), BorderLayout.CENTER);
     }
 
-
+    /**
+     * Creates the title from individual letter tiles.
+     *
+     * @return a JPanel containing the title
+     */
     private JPanel createTitle() {
         JPanel title = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
         title.setOpaque(false);
@@ -60,6 +74,13 @@ public class MenuPanel extends BasePanel {
         return title;
     }
 
+    /**
+     * Creates a single letter tile with a colored rounded background for the title.
+     *
+     * @param letter          the character to display on the tile
+     * @param backgroundColor the fill color of the tile
+     * @return a styled JLabel representing one title tile
+     */
     private JLabel createTitleLetter(String letter, Color backgroundColor) {
         JLabel tile = new JLabel(letter, SwingConstants.CENTER) {
             @Override
@@ -67,7 +88,7 @@ public class MenuPanel extends BasePanel {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setColor(backgroundColor);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), TILE_RADIUS, TILE_RADIUS);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), TITLE_TILE_CORNER_RADIUS, TITLE_TILE_CORNER_RADIUS);
                 g2.dispose();
 
                 super.paintComponent(g);
@@ -76,10 +97,18 @@ public class MenuPanel extends BasePanel {
 
         tile.setFont(FONT_LOGO);
         tile.setForeground(TEXT_PRIMARY);
-        tile.setPreferredSize(new Dimension(TILE_SIZE, TILE_SIZE));
+        tile.setPreferredSize(new Dimension(TITLE_TILE_SIZE, TITLE_TILE_SIZE));
+
         return tile;
     }
 
+    /**
+     * Creates a menu navigation button with standard menu sizing and alignment.
+     *
+     * @param text  the button label text
+     * @param style the visual ButtonStyle to apply
+     * @return a configured StyledButton
+     */
     private StyledButton createMenuButton(String text, ButtonStyle style) {
         StyledButton button = new StyledButton(text, style);
         button.setMaximumSize(MENU_BUTTON_SIZE);
@@ -89,6 +118,11 @@ public class MenuPanel extends BasePanel {
         return button;
     }
 
+    /**
+     * Builds the centered vertical stack of menu buttons and attaches their action listeners.
+     *
+     * @return a JPanel containing the stacked menu buttons
+     */
     private JPanel createButtonStack() {
         JPanel centerWrapper = new JPanel(new GridBagLayout());
         centerWrapper.setOpaque(false);
@@ -107,9 +141,13 @@ public class MenuPanel extends BasePanel {
 
         addActionListenersToMenuButtons();
         centerWrapper.add(stack);
+
         return centerWrapper;
     }
 
+    /**
+     * Attaches action listeners to each menu button for navigation and exiting the application.
+     */
     private void addActionListenersToMenuButtons() {
         newGameButton.addActionListener(event -> context.navigateTo(AppContext.PANEL_NEW_GAME));
         loadGameButton.addActionListener(event -> context.navigateTo(AppContext.PANEL_LOAD_GAME));
@@ -117,7 +155,7 @@ public class MenuPanel extends BasePanel {
 
         exitButton.addActionListener(event -> {
             int confirmExit = JOptionPane.showConfirmDialog(
-                this, "Exit Wordle?", "Confirm Exit", JOptionPane.YES_NO_OPTION
+                this, "Exit Game?", "Confirm Exit", JOptionPane.YES_NO_OPTION
             );
             if (confirmExit == JOptionPane.YES_OPTION) System.exit(0);
         });
