@@ -18,6 +18,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
+import com.wordle.App.PanelType;
 import com.wordle.AppContext;
 
 /**
@@ -31,10 +32,10 @@ public class MenuPanel extends BasePanel {
     private static final int TITLE_TILE_CORNER_RADIUS = 6;
     private static final Dimension MENU_BUTTON_SIZE = new Dimension(280, 50);
 
-    private final StyledButton newGameButton  = createMenuButton("NEW GAME", ButtonStyle.PRIMARY);
+    private final StyledButton newGameButton = createMenuButton("NEW GAME", ButtonStyle.GREEN);
     private final StyledButton loadGameButton = createMenuButton("LOAD GAME", ButtonStyle.YELLOW);
-    private final StyledButton profileButton  = createMenuButton("PROFILE", ButtonStyle.SECONDARY);
-    private final StyledButton exitButton     = createMenuButton("EXIT", ButtonStyle.DANGER);
+    private final StyledButton profileButton = createMenuButton("PROFILE", ButtonStyle.BLACK);
+    private final StyledButton exitButton = createMenuButton("EXIT", ButtonStyle.RED);
 
     /**
      * Constructs the main menu panel and initializes the title and navigation buttons.
@@ -57,15 +58,8 @@ public class MenuPanel extends BasePanel {
         title.setOpaque(false);
         title.setBorder(new EmptyBorder(48, 20, 20, 20));
 
-        String[] letters = {"W", "O", "R", "D", "L", "E"};
-        Color[] tileColors = {
-            WORDLE_GREEN,
-            WORDLE_GRAY,
-            WORDLE_YELLOW,
-            WORDLE_GREEN,
-            WORDLE_GRAY,
-            WORDLE_YELLOW
-        };
+        String[] letters = {"W", "O", "R", "D", "L", "E"};  
+        Color[] tileColors = {GREEN, GRAY, YELLOW, GREEN, GRAY, YELLOW};
 
         for (int i = 0; i < letters.length; i++) {
             title.add(createTitleLetter(letters[i], tileColors[i]));
@@ -149,15 +143,18 @@ public class MenuPanel extends BasePanel {
      * Attaches action listeners to each menu button for navigation and exiting the application.
      */
     private void addActionListenersToMenuButtons() {
-        newGameButton.addActionListener(event -> context.navigateTo(AppContext.PANEL_NEW_GAME));
-        loadGameButton.addActionListener(event -> context.navigateTo(AppContext.PANEL_LOAD_GAME));
-        profileButton.addActionListener(event -> context.navigateTo(AppContext.PANEL_PROFILE));
+        newGameButton.addActionListener(event -> context.navigateTo(PanelType.NEW_GAME));
+        loadGameButton.addActionListener(event -> context.navigateTo(PanelType.LOAD_GAME));
+        profileButton.addActionListener(event -> context.navigateTo(PanelType.PROFILE));
 
         exitButton.addActionListener(event -> {
             int confirmExit = JOptionPane.showConfirmDialog(
                 this, "Exit Game?", "Confirm Exit", JOptionPane.YES_NO_OPTION
             );
-            if (confirmExit == JOptionPane.YES_OPTION) System.exit(0);
+            if (confirmExit == JOptionPane.YES_OPTION) {
+                System.exit(0);
+            }
         });
     }
+
 }

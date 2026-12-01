@@ -2,40 +2,76 @@ package com.wordle;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
+/**
+ * Represents a player's profile, storing game statistics and saved games.
+ * Implements Serializable so profiles can be saved.
+ */
 public class UserProfile implements Serializable {
-    private static final long serialVersionUID = 4L;
-
-    public static final List<String[]> ALL_ACHIEVEMENTS = List.of(
-        new String[]{"FIRST_GAME", "First Word", "Start your very first Wordle game."},
-        new String[]{"FIRST_WIN", "Wordsmith", "Solve a puzzle before running out of tries."}
-    );
-
     private int gamesPlayed = 0;
     private int gamesWon = 0;
-    private final Set<String> unlockedAchievements = new HashSet<>();
     private final List<SaveGame> saves = new ArrayList<>();
 
-    public UserProfile() {}
+    /**
+     * Increments the total number of games played by one.
+     */
+    public void incrementGamesPlayed() {
+        gamesPlayed++;
+    }
 
-    public int getGamesPlayed() { return gamesPlayed; }
-    public int getGamesWon() { return gamesWon; }
-    public Set<String> getUnlockedAchievements() { return unlockedAchievements; }
-    public List<SaveGame> getSaves() { return saves; }
+    /**
+     * Increments the total number of games won by one.
+     */
+    public void incrementGamesWon() {
+        gamesWon++;
+    }
 
-    public void incrementGamesPlayed() { gamesPlayed++; }
-    public void incrementGamesWon() { gamesWon++; }
-    public void unlockAchievement(String id) { unlockedAchievements.add(id); }
-
+    /**
+     * Adds a saved game to the save list. 
+     * If a save with the same ID already exists, it is placed to the front.
+     *
+     * @param save the SaveGame to add or update
+     */
     public void addOrUpdateSave(SaveGame save) {
         saves.removeIf(s -> s.getId().equals(save.getId()));
         saves.add(0, save);
     }
 
+    /**
+     * Removes the saved game with the specified ID from the profile, if present.
+     *
+     * @param id the id of the save to remove
+     */
     public void removeSave(String id) {
         saves.removeIf(s -> s.getId().equals(id));
     }
+
+    /**
+     * Returns the total number of games played by this user.
+     *
+     * @return the number of games played
+     */
+    public int getGamesPlayed() {
+        return gamesPlayed;
+    }
+
+    /**
+     * Returns the total number of games won by this user.
+     *
+     * @return the number of games won
+     */
+    public int getGamesWon() {
+        return gamesWon;
+    }
+
+    /**
+     * Returns the list of saved games
+     *
+     * @return the list of SaveGame instances
+     */
+    public List<SaveGame> getSaves() {
+        return saves;
+    }
+
 }

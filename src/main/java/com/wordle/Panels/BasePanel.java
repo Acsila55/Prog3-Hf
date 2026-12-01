@@ -15,55 +15,79 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
-import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
+import com.wordle.App;
 import com.wordle.AppContext;
 
+/**
+ * Abstract base class for all application panels.
+ * Provides the shared color palette, typography, lifecycle hooks, and
+ * factory methods for styled Swing components.
+ */
 public abstract class BasePanel extends JPanel {
 
-    // Official Wordle Dark-Mode Palette
+    // Colors
     protected static final Color BG_COLOR        = new Color(18, 18, 19);    // #121213
     protected static final Color SURFACE         = new Color(26, 26, 27);    // #1A1A1B
     protected static final Color SURFACE_ALT     = new Color(39, 39, 41);    // #272729
     protected static final Color BORDER_COLOR    = new Color(58, 58, 60);    // #3A3A3C
     protected static final Color BORDER_ACTIVE   = new Color(86, 87, 88);    // #565758
 
-    protected static final Color WORDLE_GREEN    = new Color(83, 141, 78);   // #538D4E
-    protected static final Color WORDLE_GREEN_H  = new Color(100, 163, 94);
-    protected static final Color WORDLE_YELLOW   = new Color(181, 159, 59);  // #B59F3B
-    protected static final Color WORDLE_YELLOW_H = new Color(201, 179, 77);
-    protected static final Color WORDLE_GRAY     = new Color(58, 58, 60);    // #3A3A3C
+    protected static final Color GRAY            = new Color(58, 58, 60);    // #3A3A3C
+    protected static final Color GREEN           = new Color(83, 141, 78);   // #538D4E
+    protected static final Color GREEN_HOVER     = new Color(100, 163, 94);  // #64A35E
+    protected static final Color YELLOW          = new Color(181, 159, 59);  // #B59F3B
+    protected static final Color YELLOW_HOVER    = new Color(201, 179, 77);  // #C9B34D
+    protected static final Color RED             = new Color(185, 62, 62);   // #B93E3E
+    protected static final Color RED_HOVER       = new Color(210, 78, 78);   // #D24E4E
     protected static final Color KEY_BG          = new Color(129, 131, 132); // #818384
-    protected static final Color KEY_BG_HOVER    = new Color(152, 154, 156);
+    protected static final Color KEY_BG_HOVER    = new Color(152, 154, 156); // #989A9C
 
-    protected static final Color DANGER          = new Color(185, 62, 62);
-    protected static final Color DANGER_HOVER    = new Color(210, 78, 78);
-    protected static final Color TEXT_PRIMARY    = new Color(255, 255, 255);
-    protected static final Color TEXT_MUTED      = new Color(160, 163, 168);
+    protected static final Color TEXT_PRIMARY    = new Color(255, 255, 255); // #FFFFFF
+    protected static final Color TEXT_MUTED      = new Color(160, 163, 168); // #A0A3A8
 
-    // Typography
-    protected static final Font FONT_LOGO        = new Font("SansSerif", Font.BOLD, 30);
-    protected static final Font FONT_HEADING     = new Font("SansSerif", Font.BOLD, 22);
-    protected static final Font FONT_SUBHEAD     = new Font("SansSerif", Font.BOLD, 15);
-    protected static final Font FONT_BODY        = new Font("SansSerif", Font.PLAIN, 14);
-    protected static final Font FONT_SMALL       = new Font("SansSerif", Font.PLAIN, 12);
+    // Fonts
+    protected static final String FONT_TYPE      = "SansSerif";
+    protected static final Font FONT_LOGO        = new Font(FONT_TYPE, Font.BOLD, 30);
+    protected static final Font FONT_HEADING     = new Font(FONT_TYPE, Font.BOLD, 22);
+    protected static final Font FONT_SUBHEAD     = new Font(FONT_TYPE, Font.BOLD, 15);
+    protected static final Font FONT_BODY        = new Font(FONT_TYPE, Font.PLAIN, 14);
+    protected static final Font FONT_SMALL       = new Font(FONT_TYPE, Font.PLAIN, 12);
 
     protected final AppContext context;
 
-    public BasePanel(AppContext context) {
+    /**
+     * Constructs a base panel with the context, background and a BorderLayout.
+     *
+     * @param context the shared AppContext for navigation and state access
+     */
+    protected BasePanel(AppContext context) {
         this.context = context;
         setOpaque(true);
         setBackground(BG_COLOR);
         setLayout(new BorderLayout());
     }
 
-    public void onShow() {}
-    public void onHide() {}
+    /**
+     * Called when this panel becomes the active visible screen.
+     */
+    public void onShow() {
+    }
 
+    /**
+     * Called right before this panel is replaced by another screen.
+     */
+    public void onHide() {
+    }
+
+    /**
+     * Paints the panel background using the standard background color.
+     *
+     * @param g the Graphics context used for painting
+     */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -71,9 +95,16 @@ public abstract class BasePanel extends JPanel {
         g.fillRect(0, 0, getWidth(), getHeight());
     }
 
-    // --- Shared UI Factories ---
+    // --- Swing Component Builders ---
 
-    protected JPanel createHeaderBar(String title, String backTarget) {
+    /**
+     * Creates a top header bar containing a back button to the main menu
+     * and a centered  title.
+     *
+     * @param title the title text to display in the center of the header
+     * @return a configured JPanel representing the header bar
+     */
+    protected JPanel createHeaderBar(String title) {
         JPanel header = new JPanel(new BorderLayout(16, 0));
         header.setOpaque(false);
         header.setBorder(BorderFactory.createCompoundBorder(
@@ -81,70 +112,71 @@ public abstract class BasePanel extends JPanel {
             new EmptyBorder(16, 24, 16, 24)
         ));
 
-        if (backTarget != null) {
-            StyledButton backBtn = createButton("← Back", ButtonStyle.SECONDARY);
-            backBtn.setPreferredSize(new Dimension(104, 36));
-            backBtn.addActionListener(e -> context.navigateTo(backTarget));
-            header.add(backBtn, BorderLayout.WEST);
-        }
+        StyledButton backButton = createButton("← Back", ButtonStyle.BLACK);
+        backButton.setPreferredSize(new Dimension(104, 36));
+        backButton.addActionListener(e -> context.navigateTo(App.PanelType.MENU));
+        header.add(backButton, BorderLayout.WEST);
 
-        JLabel titleLbl = new JLabel(title.toUpperCase(), SwingConstants.CENTER);
-        titleLbl.setFont(FONT_HEADING);
-        titleLbl.setForeground(TEXT_PRIMARY);
-        header.add(titleLbl, BorderLayout.CENTER);
+        JLabel titleLabel = new JLabel(title.toUpperCase(), SwingConstants.CENTER);
+        titleLabel.setFont(FONT_HEADING);
+        titleLabel.setForeground(TEXT_PRIMARY);
+        header.add(titleLabel, BorderLayout.CENTER);
 
-        // Invisible spacer on the right to keep title centered
-        if (backTarget != null) {
-            JPanel spacer = new JPanel();
-            spacer.setOpaque(false);
-            spacer.setPreferredSize(new Dimension(104, 36));
-            header.add(spacer, BorderLayout.EAST);
-        }
+        // Spacer so title is centered
+        JPanel spacer = new JPanel();
+        spacer.setOpaque(false);
+        spacer.setPreferredSize(new Dimension(104, 36));
+        header.add(spacer, BorderLayout.EAST);
 
         return header;
     }
 
+    /**
+     * Creates a rounded surface card with padding.
+     *
+     * @param padding the padding in pixels on all sides
+     * @return a configured RoundedCard container
+     */
     protected RoundedCard createCard(int padding) {
         RoundedCard card = new RoundedCard(SURFACE, BORDER_COLOR, 12);
         card.setBorder(new EmptyBorder(padding, padding, padding, padding));
+
         return card;
     }
 
+    /**
+     * Creates a styled button with the given label text and color style.
+     *
+     * @param text  the text displayed on the button
+     * @param style the ButtonStyle controlling the button's appearance
+     * @return a new StyledButton instance
+     */
     protected StyledButton createButton(String text, ButtonStyle style) {
         return new StyledButton(text, style);
     }
 
-    protected JTextField createTextField(String placeholder) {
-        JTextField field = new JTextField(18);
-        styleTextInput(field);
-        field.putClientProperty("JTextField.placeholderText", placeholder);
-        return field;
-    }
-
-    protected JPasswordField createPasswordField() {
-        JPasswordField field = new JPasswordField(18);
-        styleTextInput(field);
-        return field;
-    }
-
-    private void styleTextInput(JTextField field) {
-        field.setFont(FONT_BODY);
-        field.setForeground(TEXT_PRIMARY);
-        field.setCaretColor(WORDLE_GREEN);
-        field.setBackground(BG_COLOR);
-        field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(BORDER_COLOR, 1, true),
-            new EmptyBorder(10, 12, 10, 12)
-        ));
-    }
-
+    /**
+     * Creates a label with the specified text, font, and foreground color.
+     *
+     * @param text  the text displayed by the label
+     * @param font  the Font applied to the label
+     * @param color the foreground Color of the text
+     * @return a configured JLabel
+     */
     protected JLabel createLabel(String text, Font font, Color color) {
         JLabel lbl = new JLabel(text);
         lbl.setFont(font);
         lbl.setForeground(color);
+
         return lbl;
     }
 
+    /**
+     * Applies transparent styling, removes borders, and sets smooth scroll
+     * increments on the given scroll pane.
+     *
+     * @param scroll the JScrollPane to style
+     */
     protected void styleScrollPane(JScrollPane scroll) {
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
@@ -155,12 +187,24 @@ public abstract class BasePanel extends JPanel {
 
     // --- Custom Components ---
 
-    public enum ButtonStyle { PRIMARY, YELLOW, SECONDARY, DANGER }
+    /**
+     * Visual color themes for StyledButton instances.
+     */
+    public enum ButtonStyle { GREEN, YELLOW, BLACK, RED }
 
+    /**
+     * Custom rounded button with hover and disabled state rendering.
+     */
     protected static class StyledButton extends JButton {
         private ButtonStyle style;
         private boolean hovered = false;
 
+        /**
+         * Constructs a styled button with the specified text and visual style.
+         *
+         * @param text  the button label text
+         * @param style the initial ButtonStyle
+         */
         public StyledButton(String text, ButtonStyle style) {
             super(text);
             this.style = style;
@@ -174,16 +218,35 @@ public abstract class BasePanel extends JPanel {
             setBorder(new EmptyBorder(10, 18, 10, 18));
 
             addMouseListener(new MouseAdapter() {
-                @Override public void mouseEntered(MouseEvent e) { hovered = true; repaint(); }
-                @Override public void mouseExited(MouseEvent e)  { hovered = false; repaint(); }
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hovered = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hovered = false;
+                    repaint();
+                }
             });
         }
 
+        /**
+         * Updates the visual style of this button and repaints it.
+         *
+         * @param style the new ButtonStyle to apply
+         */
         public void setButtonStyle(ButtonStyle style) {
             this.style = style;
             repaint();
         }
 
+        /**
+         * Paints the rounded button background, optional border, and label text.
+         *
+         * @param g the Graphics context used for painting
+         */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -196,17 +259,17 @@ public abstract class BasePanel extends JPanel {
             } else {
                 setForeground(TEXT_PRIMARY);
                 fill = switch (style) {
-                    case PRIMARY   -> hovered ? WORDLE_GREEN_H : WORDLE_GREEN;
-                    case YELLOW    -> hovered ? WORDLE_YELLOW_H : WORDLE_YELLOW;
-                    case DANGER    -> hovered ? DANGER_HOVER : DANGER;
-                    case SECONDARY -> hovered ? BORDER_ACTIVE : SURFACE_ALT;
+                    case GREEN   -> hovered ? GREEN_HOVER : GREEN;
+                    case YELLOW  -> hovered ? YELLOW_HOVER : YELLOW_HOVER;
+                    case RED     -> hovered ? RED_HOVER : RED;
+                    case BLACK   -> hovered ? BORDER_ACTIVE : SURFACE_ALT;
                 };
             }
 
             g2.setColor(fill);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
 
-            if (style == ButtonStyle.SECONDARY && isEnabled()) {
+            if (style == ButtonStyle.BLACK && isEnabled()) {
                 g2.setColor(BORDER_COLOR);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
             }
@@ -216,11 +279,21 @@ public abstract class BasePanel extends JPanel {
         }
     }
 
+    /**
+     * Custom container panel that paints a rounded rectangle background and border.
+     */
     protected static class RoundedCard extends JPanel {
         private final Color bg;
         private final Color border;
         private final int radius;
 
+        /**
+         * Constructs a rounded card with the specified colors and corner radius.
+         *
+         * @param bg     the background fill color
+         * @param border the border outline color
+         * @param radius the corner arc radius in pixels
+         */
         public RoundedCard(Color bg, Color border, int radius) {
             this.bg = bg;
             this.border = border;
@@ -228,6 +301,11 @@ public abstract class BasePanel extends JPanel {
             setOpaque(false);
         }
 
+        /**
+         * Paints the rounded card background and border.
+         *
+         * @param g the Graphics context used for painting
+         */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -240,4 +318,5 @@ public abstract class BasePanel extends JPanel {
             super.paintComponent(g);
         }
     }
+
 }

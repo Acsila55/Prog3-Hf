@@ -13,13 +13,25 @@ import com.wordle.Panels.MenuPanel;
 import com.wordle.Panels.NewGamePanel;
 import com.wordle.Panels.ProfilePanel;
 
+/**
+ * Entry point and main window of the application.
+ * Initializes the application frame, registers all UI panels, and displays the main menu.
+ */
 public class App {
 
+    /**
+     * Identifies the available screens in the application.
+     */
     public enum PanelType {
+        /** The main menu screen. */
         MENU,
+        /** The new game configuration screen. */
         NEW_GAME,
+        /** The saved games list screen. */
         LOAD_GAME,
+        /** The active gameplay screen. */
         GAME,
+        /** The player profile and statistics screen. */
         PROFILE
     }
 
@@ -28,21 +40,33 @@ public class App {
     private final JPanel mainContainer = new JPanel(cardLayout);
     private final AppContext context = new AppContext(cardLayout, mainContainer);
 
+    /**
+     * Constructs the application, configures the main window, registers all
+     * panels, and navigates to the main menu.
+     */
     public App() {
         configFrame();
         addPanels();
-        context.navigateTo(AppContext.PANEL_MENU);
+        context.navigateTo(PanelType.MENU);
         frame.setVisible(true);
     }
 
+    /**
+     * Switches the visible screen to the specified panel.
+     *
+     * @param type the PanelType to display
+     */
     public void switchPanel(PanelType type) {
-        context.navigateTo(type.name());
+        context.navigateTo(type);
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(App::new);
     }
 
+    /**
+     * Configures the main JFrame's settings.
+     */
     private void configFrame() {
         frame.setContentPane(mainContainer);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -51,11 +75,15 @@ public class App {
         frame.setLocationRelativeTo(null);
     }
 
+    /**
+     * Registers every Panel to the AppContext
+     */
     private void addPanels() {
-        context.registerPanel(AppContext.PANEL_MENU, new MenuPanel(context));
-        context.registerPanel(AppContext.PANEL_NEW_GAME, new NewGamePanel(context));
-        context.registerPanel(AppContext.PANEL_LOAD_GAME, new LoadGamePanel(context));
-        context.registerPanel(AppContext.PANEL_GAME, new GamePanel(context));
-        context.registerPanel(AppContext.PANEL_PROFILE, new ProfilePanel(context));
+        context.registerPanel(PanelType.MENU, new MenuPanel(context));
+        context.registerPanel(PanelType.NEW_GAME, new NewGamePanel(context));
+        context.registerPanel(PanelType.LOAD_GAME, new LoadGamePanel(context));
+        context.registerPanel(PanelType.GAME, new GamePanel(context));
+        context.registerPanel(PanelType.PROFILE, new ProfilePanel(context));
     }
+
 }

@@ -38,7 +38,9 @@ public class HardGame extends AbstractGame {
      *         place, false otherwise
      */
     private boolean isWordValidHard(String guessedWord) {
-        if (guessedWords.isEmpty()) return true;
+        if (guessedWords.isEmpty()) {
+            return true;
+        }
 
         String previousGuess = getPreviousGuess();
 
@@ -60,4 +62,5 @@ public class HardGame extends AbstractGame {
     private String getPreviousGuess() {
         return guessedWords.get(guessedWords.size() - 1);
     }
+
 }

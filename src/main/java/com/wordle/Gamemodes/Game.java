@@ -35,4 +35,5 @@ public interface Game extends Serializable {
      * @return true if the word is valid, false otherwise
      */
     public boolean isWordValid(String guessedWord);
+
 }

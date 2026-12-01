@@ -19,8 +19,8 @@ public class AbstractGame implements Game {
     protected final String targetWord;
     protected final int wordLength;
 
-    protected final List<String> guessedWords;
-    protected final Map<Character, LetterState> letterStates;
+    protected final List<String> guessedWords = new ArrayList<>();
+    protected final Map<Character, LetterState> letterStates = new HashMap<>();
 
     /**
      * Creates a new AbstractGame for the specified language and word length,
@@ -34,8 +34,6 @@ public class AbstractGame implements Game {
         this.wordLength = wordLength;
         this.wordCollection = new WordCollection(language, wordLength);
         this.targetWord = wordCollection.getRandomWord();
-        this.guessedWords = new ArrayList<>();
-        this.letterStates = new HashMap<>();
     }
 
     /**
@@ -48,6 +46,7 @@ public class AbstractGame implements Game {
         if (wordCollection == null) {
             wordCollection = new WordCollection(language, wordLength);
         }
+
         return wordCollection;
     }
 
@@ -70,8 +69,7 @@ public class AbstractGame implements Game {
 
             if (guessChar == goalChar) {
                 ls = LetterState.CORRECT;
-            }
-            else if (targetWord.indexOf(guessChar) != -1) {
+            } else if (targetWord.indexOf(guessChar) != -1) {
                 ls = LetterState.PRESENT;
             }
 
@@ -134,4 +132,5 @@ public class AbstractGame implements Game {
     public String getGoalWord() {
         return targetWord;
     }
+
 }

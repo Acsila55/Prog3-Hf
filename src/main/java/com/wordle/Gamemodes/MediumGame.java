@@ -49,4 +49,5 @@ public class MediumGame extends AbstractGame {
 
         return result;
     }
+
 }
