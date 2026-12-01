@@ -13,12 +13,5 @@ Gamemodes:
 **Blind:**
 * isValid: standard
 * guessWord: only the last guess is visible so you must memorize
-* 
 
-Done:
-WordCollection.java
-UserProfile.java
-Savegame.java
-App.java
-AppContext.java
 
